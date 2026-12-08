@@ -34,6 +34,17 @@ def test_auto_upgrades_config_content(host):
     assert 'APT::Periodic::Unattended-Upgrade "1";' in config.content_string
 
 
+def test_autoclean_interval(host):
+    # Debian 13 and Ubuntu 24.04 set it in molecule.yml, the others keep the default.
+    interval = host.ansible.get_variables().get("unattended_autoclean_interval", 0)
+    config = host.file("/etc/apt/apt.conf.d/20auto-upgrades").content_string
+    assert f'APT::Periodic::AutocleanInterval "{interval}";' in config
+    assert (
+        host.check_output("apt-config shell V APT::Periodic::AutocleanInterval")
+        == f"V='{interval}'"
+    )
+
+
 def test_unattended_upgrades_config_content(host):
     config = host.file("/etc/apt/apt.conf.d/50unattended-upgrades")
     content = config.content_string

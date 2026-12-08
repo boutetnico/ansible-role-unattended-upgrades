@@ -1,4 +1,11 @@
 ---
+- name: Ensure the autoclean interval is valid
+  ansible.builtin.assert:
+    fail_msg: unattended_autoclean_interval must be a number of days, a number with an s, m, h or d suffix, or always.
+    quiet: true
+    that:
+      - unattended_autoclean_interval | string is match('^([0-9]+[smhd]?|always)$')
+
 - name: Ensure dependencies are installed
   ansible.builtin.apt:
     name: "{{ unattended_dependencies }}"

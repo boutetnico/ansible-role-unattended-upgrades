@@ -3,3 +3,5 @@ unattended_dependencies:
   - unattended-upgrades
 
 unattended_package_blacklist: []
+
+unattended_autoclean_interval: 0

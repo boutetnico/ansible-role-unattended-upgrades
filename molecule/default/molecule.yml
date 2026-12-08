@@ -18,6 +18,12 @@ platforms:
 
 provisioner:
   name: ansible
+  inventory:
+    host_vars:
+      ansible-role-unattended-upgrades-debian-13:
+        unattended_autoclean_interval: 7
+      ansible-role-unattended-upgrades-ubuntu-2404:
+        unattended_autoclean_interval: 12h
 
 verifier:
   name: testinfra

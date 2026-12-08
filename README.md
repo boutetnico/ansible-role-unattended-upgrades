@@ -22,10 +22,16 @@ Supported Platforms
 Role Variables
 --------------
 
-| Variable                     | Required | Default               | Choices   | Comments                                 |
-|------------------------------|----------|-----------------------|-----------|------------------------------------------|
-| unattended_dependencies      | true     | `unattended-upgrades` | string    |                                          |
-| unattended_package_blacklist | true     | `[]`                  | list      |                                          |
+| Variable                      | Required | Default               | Choices | Comments                                          |
+|-------------------------------|----------|-----------------------|---------|---------------------------------------------------|
+| unattended_dependencies       | true     | `unattended-upgrades` | string  |                                                   |
+| unattended_package_blacklist  | true     | `[]`                  | list    |                                                   |
+| unattended_autoclean_interval | false    | `0`                   | string  | `APT::Periodic::AutocleanInterval`                |
+
+apt deletes the cached packages it can no longer download every
+`unattended_autoclean_interval` (days, or `12h`, `1d`, `always`; `0` never).
+unattended-upgrades removes its own downloads, so the cache only grows from
+failed runs and from `apt-get`.
 
 Dependencies
 ------------
