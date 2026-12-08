@@ -23,6 +23,16 @@
 //   ${distro_id}            Installed origin.
 //   ${distro_codename}      Installed codename (eg, "buster")
 Unattended-Upgrade::Origins-Pattern {
+        // Ubuntu and Debian archives differ in origin, so each set only
+        // matches its own distribution.
+        "origin=Ubuntu,archive=${distro_codename}";
+        "origin=Ubuntu,archive=${distro_codename}-security";
+        "origin=UbuntuESMApps,archive=${distro_codename}-apps-security";
+        "origin=UbuntuESM,archive=${distro_codename}-infra-security";
+//      "origin=Ubuntu,archive=${distro_codename}-updates";
+//      "origin=Ubuntu,archive=${distro_codename}-proposed";
+//      "origin=Ubuntu,archive=${distro_codename}-backports";
+
         // Codename based matching:
         // This will follow the migration of a release through different
         // archives (e.g. from testing to stable and later oldstable).

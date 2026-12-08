@@ -22,11 +22,11 @@ Supported Platforms
 Role Variables
 --------------
 
-| Variable                      | Required | Default               | Choices | Comments                                          |
-|-------------------------------|----------|-----------------------|---------|---------------------------------------------------|
-| unattended_dependencies       | true     | `unattended-upgrades` | string  |                                                   |
-| unattended_package_blacklist  | true     | `[]`                  | list    |                                                   |
-| unattended_autoclean_interval | false    | `0`                   | string  | `APT::Periodic::AutocleanInterval`                |
+| Variable                      | Required | Default                 | Choices | Comments                           |
+|-------------------------------|----------|-------------------------|---------|------------------------------------|
+| unattended_dependencies       | false    | `[unattended-upgrades]` | list    |                                    |
+| unattended_package_blacklist  | false    | `[]`                    | list    |                                    |
+| unattended_autoclean_interval | false    | `0`                     | string  | `APT::Periodic::AutocleanInterval` |
 
 apt deletes the cached packages it can no longer download every
 `unattended_autoclean_interval` (days, or `12h`, `1d`, `always`; `0` never).
@@ -43,7 +43,7 @@ Example Playbook
 
     - hosts: all
       roles:
-        - role: ansible-role-unattended-upgrades
+        - role: boutetnico.unattended_upgrades
 
 Testing
 -------

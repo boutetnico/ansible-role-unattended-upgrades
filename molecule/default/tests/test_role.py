@@ -1,4 +1,22 @@
+import shlex
+
 import pytest
+
+# Asks unattended-upgrades itself whether it would install from an origin, so
+# the test exercises its real pattern matching and macro substitution.
+IS_ALLOWED_ORIGIN = """
+import importlib.machinery, importlib.util, sys, types
+import apt_pkg
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("uu", "/usr/bin/unattended-upgrade")
+uu = importlib.util.module_from_spec(importlib.util.spec_from_loader("uu", loader))
+loader.exec_module(uu)
+apt_pkg.init_config()
+origin, archive, label, codename = sys.argv[1:]
+release = types.SimpleNamespace(origin=origin, archive=archive, label=label,
+                                codename=codename, component="main", site="")
+print(uu.is_allowed_origin(release, uu.get_allowed_origins()))
+"""
 
 
 @pytest.mark.parametrize(
@@ -43,6 +61,30 @@ def test_autoclean_interval(host):
         host.check_output("apt-config shell V APT::Periodic::AutocleanInterval")
         == f"V='{interval}'"
     )
+
+
+@pytest.mark.parametrize("pocket,allowed", [("security", True), ("backports", False)])
+def test_allowed_origins(host, pocket, allowed):
+    # Debian patterns match on codename, so the archive field is not checked.
+    codename = host.system_info.codename
+    if host.system_info.distribution == "ubuntu":
+        release = ("Ubuntu", f"{codename}-{pocket}", "Ubuntu", codename)
+    elif pocket == "security":
+        release = (
+            "Debian",
+            "stable-security",
+            "Debian-Security",
+            f"{codename}-security",
+        )
+    else:
+        release = (
+            "Debian Backports",
+            "stable-backports",
+            "Debian Backports",
+            f"{codename}-backports",
+        )
+    args = " ".join(shlex.quote(a) for a in (IS_ALLOWED_ORIGIN, *release))
+    assert host.check_output(f"python3 -c {args}") == str(allowed)
 
 
 def test_unattended_upgrades_config_content(host):
